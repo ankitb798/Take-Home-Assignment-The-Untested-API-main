@@ -111,3 +111,11 @@ See [ASSIGNMENT.md](./ASSIGNMENT.md) for full submission requirements. At minimu
 - **Bug report** — what you found, where in the code, and why it's a bug (not just symptoms)
 - **At least one fix** — with a note on your approach
 - **`PATCH /tasks/:id/assign` implementation** — plus a short explanation of any design decisions (validation, edge cases, etc.)
+
+## Design Decisions
+
+For the `PATCH /tasks/:id/assign` endpoint
+-I kept the implementation simple and followed the same style as the existing routes.
+-The endpoint accepts an `assignee` value, stores it on the task, and returns the updated task. 
+-If the task ID doesn't exist, it returns a `404 Not Found` response to match the behavior of the other endpoints.
+-I also added integration tests to verify that assigning a task works correctly and that an invalid task ID returns the expected error.

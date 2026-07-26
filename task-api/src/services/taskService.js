@@ -9,7 +9,12 @@ const findById = (id) => tasks.find((t) => t.id === id);
 const getByStatus = (status) => tasks.filter((t) => t.status.includes(status));
 
 const getPaginated = (page, limit) => {
-  const offset = page * limit;
+  let offset = (page - 1) * limit;
+
+  if (page <= 0) {
+    offset = 0;
+  }
+
   return tasks.slice(offset, offset + limit);
 };
 
@@ -76,6 +81,15 @@ const completeTask = (id) => {
   return updated;
 };
 
+const assignTask = (id, assignee) => {
+  const task = findById(id);
+  if (!task) return null;
+
+  task.assignee = assignee;
+  return task;
+};
+
+
 const _reset = () => {
   tasks = [];
 };
@@ -90,5 +104,6 @@ module.exports = {
   update,
   remove,
   completeTask,
+  assignTask,
   _reset,
 };

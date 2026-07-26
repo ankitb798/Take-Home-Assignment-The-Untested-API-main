@@ -5,6 +5,7 @@ const taskService = require("../src/services/taskService");
 beforeEach(() => {
   taskService._reset();
 });
+
 test("GET /tasks should return an empty array when no tasks exist", async () => {
   const res = await request(app).get("/tasks");
 
@@ -77,7 +78,7 @@ test("GET /tasks should return an empty array when the requested page has no tas
     title: "Task 1",
   });
 
-  const res = await request(app).get("/tasks?page=1&limit=10");
+  const res = await request(app).get("/tasks?page=2&limit=10");
 
   expect(res.statusCode).toBe(200);
   expect(res.body).toEqual([]);
@@ -217,4 +218,32 @@ test("GET /tasks/stats should return correct task statistics", async () => {
   expect(res.body.in_progress).toBe(1);
   expect(res.body.done).toBe(1);
   expect(res.body.overdue).toBe(1);
+});
+
+test("PATCH /tasks/:id/assign should assign a task", async () => {
+  const task = taskService.create({
+    title: "Task 1",
+  });
+
+  const res = await request(app)
+    .patch(`/tasks/${task.id}/assign`)
+    .send({
+      assignee: "Alice",
+    });
+
+  expect(res.statusCode).toBe(200);
+  expect(res.body.assignee).toBe("Alice");
+});
+
+test("PATCH /tasks/:id/assign should return 404 for an unknown task", async () => {
+  const res = await request(app)
+    .patch("/tasks/invalid-id/assign")
+    .send({
+      assignee: "Alice",
+    });
+
+  expect(res.statusCode).toBe(404);
+  expect(res.body).toEqual({
+    error: "Task not found",
+  });
 });
